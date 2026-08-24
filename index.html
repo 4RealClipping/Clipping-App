@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14121C">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maison Clipping">
+<title>Maison Clipping — Gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14121C; --paper:#F4F2F8; --card:#FFFFFF;
+  --violet:#6D4AFF; --violet-soft:#EDE8FF;
+  --hot:#FF3B6B; --hot-soft:#FFE5EC;
+  --amber:#B7791F; --amber-soft:#FDF3E0;
+  --ok:#12B76A; --ok-soft:#E4F7EE;
+  --muted:#7C7794; --line:#E3DFEC; --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;padding-bottom:96px}
+h1,h2,h3{margin:0;font-family:"Archivo Black",system-ui,sans-serif;font-weight:400;letter-spacing:-.02em}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+a{color:var(--violet)}
+
+.top{background:var(--ink);color:#fff;padding:20px 20px 24px;border-radius:0 0 26px 26px}
+.brand{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#A9A2C8}
+.dot{width:9px;height:9px;border-radius:3px;background:var(--violet);display:inline-block;margin-right:8px;vertical-align:1px}
+.counter-label{margin-top:18px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#A9A2C8}
+.counter{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(38px,12vw,56px);line-height:1;margin-top:6px;letter-spacing:-.03em}
+.counter small{font-size:15px;color:var(--violet);margin-left:6px;letter-spacing:0}
+.mini{display:flex;gap:8px;margin-top:18px}
+.mini div{flex:1;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 11px}
+.mini b{display:block;font-family:"JetBrains Mono",monospace;font-size:17px}
+.mini span{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#A9A2C8}
+
+main{padding:20px 16px 10px;max-width:660px;margin:0 auto}
+.head-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
+.head-row h2{font-size:22px}
+.add-btn{background:var(--violet);color:#fff;border:0;border-radius:11px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.add-btn:active{transform:scale(.97)}
+.add-btn.ghost{background:var(--violet-soft);color:var(--violet)}
+
+.seg{display:flex;gap:6px;background:#EAE7F1;padding:4px;border-radius:12px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,18,28,.1)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:11px}
+.card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.card h3{font-family:"Space Grotesk";font-weight:700;font-size:16px;line-height:1.25}
+.meta{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45}
+.num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;white-space:nowrap}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:var(--violet-soft);color:var(--violet);padding:4px 8px;border-radius:6px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.hot{background:var(--hot-soft);color:var(--hot)}
+.tag.off{background:#F0EEF4;color:var(--muted)}
+
+.bar{height:6px;background:var(--line);border-radius:99px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--violet);border-radius:99px;transition:width .5s ease}
+.bar-info{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:7px;gap:10px}
+.bar-info b{color:var(--ink)}
+
+.row-actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block}
+.chip.danger{color:var(--hot);border-color:var(--hot-soft)}
+.chip.main{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.ia{background:var(--violet);color:#fff;border-color:var(--violet)}
+.chip:active{opacity:.7}
+
+.tc{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 11px;background:var(--paper);border-radius:9px;margin-top:7px;font-size:13.5px}
+.tc code{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;color:var(--violet)}
+.tc button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0 2px}
+.line-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.line-row:last-of-type{border-bottom:0}
+
+.form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px;display:none}
+.form.open{display:block;animation:slide .22s ease}
+@keyframes slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+label{display:block;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:12px 0 5px;font-weight:700}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--violet);outline-offset:1px;background:#fff}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.save{width:100%;margin-top:16px;background:var(--ink);color:#fff;border:0;padding:14px;border-radius:11px;font-weight:700;cursor:pointer}
+.hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+
+.empty{text-align:center;padding:42px 20px;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--r);font-size:14px}
+.empty b{display:block;color:var(--ink);font-family:"Archivo Black";font-size:16px;margin-bottom:6px}
+
+.stat-grid{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.stat span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.stat b{font-family:"JetBrains Mono",monospace;font-size:20px}
+.stat.green b{color:var(--ok)} .stat.red b{color:var(--hot)}
+.chart{display:flex;align-items:flex-end;gap:7px;height:110px;margin:16px 0 6px}
+.chart div{flex:1;background:var(--violet-soft);border-radius:6px 6px 0 0;position:relative;min-height:3px}
+.chart div i{position:absolute;bottom:0;left:0;right:0;background:var(--violet);border-radius:6px 6px 0 0;display:block}
+.chart-x{display:flex;gap:7px;font-size:10px;color:var(--muted);text-align:center}
+.chart-x span{flex:1;text-transform:uppercase}
+
+/* modale IA */
+.modal{position:fixed;inset:0;background:rgba(20,18,28,.5);display:none;align-items:flex-end;z-index:50}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px)}to{transform:none}}
+.sheet h3{font-family:"Archivo Black";font-size:17px;margin-bottom:12px}
+.sheet pre{white-space:pre-wrap;font-family:inherit;font-size:14.5px;line-height:1.6;background:var(--paper);padding:14px;border-radius:11px;margin:0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--violet-soft);border-top-color:var(--violet);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* guide */
+.task{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.task:last-child{border-bottom:0}
+.box{width:21px;height:21px;border:2px solid var(--line);border-radius:6px;flex:0 0 21px;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent}
+.task.done .box{background:var(--violet);border-color:var(--violet);color:#fff}
+.task.done .task-t{text-decoration:line-through;color:var(--muted)}
+.task-t{font-size:14.5px;line-height:1.45}
+.task-s{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.week{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--violet);font-weight:700;margin-bottom:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;margin-bottom:9px}
+details[open]{border-color:var(--violet)}
+summary{font-weight:700;font-size:15px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--violet);font-weight:700}
+details[open] summary::after{content:"−"}
+details p{margin:10px 0 0;font-size:14px;line-height:1.6;color:#3E3A50}
+.gen{display:flex;flex-direction:column;gap:0}
+.gen button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;margin-bottom:9px;cursor:pointer;font-size:15px;font-weight:700}
+.gen button span{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.gen button:active{border-color:var(--violet)}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;padding:7px 1px;cursor:pointer;color:var(--muted);font-size:10.5px;font-weight:700}
+nav button b{display:block;font-size:17px;font-family:"JetBrains Mono";line-height:1.5}
+nav button.on{color:var(--violet)}
+.view{display:none}.view.on{display:block}
+.foot{text-align:center;padding:20px 16px 8px;color:var(--muted);font-size:12px;line-height:1.9}
+.foot button{background:none;border:0;color:var(--violet);font-weight:700;cursor:pointer;font-size:12px;padding:4px}
+
+#print-zone{display:none}
+@media print{
+  body>*{display:none!important}
+  #print-zone{display:block!important;font-family:"Space Grotesk",sans-serif;color:#000}
+  #print-zone h1{font-size:26px;margin-bottom:4px}
+  #print-zone table{width:100%;border-collapse:collapse;margin-top:26px}
+  #print-zone th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid #000;padding:8px 0}
+  #print-zone td{padding:10px 0;border-bottom:1px solid #ddd;font-size:14px}
+  #print-zone .r{text-align:right}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span><span class="dot"></span><span id="ent-nom">Maison Clipping</span></span><span id="today"></span></div>
+  <div class="counter-label">Vues totales</div>
+  <div class="counter" id="totalVues">0<small>vues</small></div>
+  <div class="mini">
+    <div><b id="mAMonter">0</b><span>À monter</span></div>
+    <div><b id="mEncaisser">0€</b><span>À encaisser</span></div>
+    <div><b id="mComptes">0</b><span>Comptes</span></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════ STUDIO ══════════ -->
+<section class="view on" id="v-studio">
+  <div class="head-row"><h2>Studio</h2><button class="add-btn" onclick="toggle('f-brief')">+ Commande</button></div>
+  <div class="form" id="f-brief">
+    <label>Titre de la commande</label><input id="b-titre" placeholder="Best of live du 12/03">
+    <label>Client</label><select id="b-client"></select>
+    <label>Lien de la vidéo source</label><input id="b-src" placeholder="https://twitch.tv/videos/...">
+    <div class="two">
+      <div><label>Format</label><select id="b-format"><option>Vertical 9:16</option><option>Carré 1:1</option><option>Horizontal 16:9</option></select></div>
+      <div><label>Livraison</label><input id="b-dead" type="date"></div>
+    </div>
+    <label>Demande du client</label>
+    <textarea id="b-notes" placeholder="Sous-titres jaunes, zooms sur les réactions, garder le rire à la fin..."></textarea>
+    <button class="save" onclick="addBrief()">Créer la commande</button>
+  </div>
+  <div id="list-briefs"></div>
+</section>
+
+<!-- ══════════ CLIPS ══════════ -->
+<section class="view" id="v-clips">
+  <div class="head-row"><h2>Clips publiés</h2><button class="add-btn" onclick="toggle('f-clip')">+ Ajouter</button></div>
+  <div class="form" id="f-clip">
+    <label>Titre du clip</label><input id="c-titre" placeholder="Il perd son sang-froid">
+    <label>Lien de publication</label><input id="c-url" placeholder="https://tiktok.com/...">
+    <div class="two">
+      <div><label>Campagne</label><select id="c-camp"></select></div>
+      <div><label>Compte utilisé</label><select id="c-cpt"></select></div>
+    </div>
+    <label>Vues</label><input id="c-vues" type="number" inputmode="numeric" placeholder="0">
+    <button class="save" onclick="addClip()">Enregistrer le clip</button>
+  </div>
+  <div id="list-clips"></div>
+</section>
+
+<!-- ══════════ RÉSEAU ══════════ -->
+<section class="view" id="v-reseau">
+  <div class="seg">
+    <button class="on" data-s="pipe" onclick="seg('pipe')">Prospection</button>
+    <button data-s="camp" onclick="seg('camp')">Campagnes</button>
+    <button data-s="cpt" onclick="seg('cpt')">Comptes</button>
+  </div>
+
+  <div id="s-pipe">
+    <div class="head-row"><h2>Prospection</h2><button class="add-btn" onclick="toggle('f-crea')">+ Créateur</button></div>
+    <div class="form" id="f-crea">
+      <label>Nom du créateur</label><input id="r-nom" placeholder="Nom ou pseudo">
+      <div class="two">
+        <div><label>Plateforme</label><select id="r-plat"><option>TikTok</option><option>YouTube</option><option>Twitch</option><option>Instagram</option><option>Kick</option></select></div>
+        <div><label>Pseudo</label><input id="r-handle" placeholder="@pseudo"></div>
+      </div>
+      <label>Contact (email, Discord…)</label><input id="r-contact" placeholder="contact@...">
+      <label>Note (audience, rythme, contenu)</label><input id="r-note" placeholder="120k abonnés, live 4× / semaine, gaming">
+      <button class="save" onclick="addCrea()">Ajouter au pipeline</button>
+    </div>
+    <div id="list-crea"></div>
+  </div>
+
+  <div id="s-camp" style="display:none">
+    <div class="head-row"><h2>Campagnes</h2><button class="add-btn" onclick="toggle('f-camp')">+ Campagne</button></div>
+    <div class="form" id="f-camp">
+      <label>Nom de la campagne</label><input id="k-nom" placeholder="Lancement mars">
+      <label>Client</label><select id="k-crea"></select>
+      <div class="two">
+        <div><label>CPM (€ / 1000 vues)</label><input id="k-cpm" type="number" inputmode="decimal" placeholder="1.5"></div>
+        <div><label>Objectif de vues</label><input id="k-obj" type="number" inputmode="numeric" placeholder="1000000"></div>
+      </div>
+      <button class="save" onclick="addCamp()">Créer la campagne</button>
+    </div>
+    <div id="list-camp"></div>
+  </div>
+
+  <div id="s-cpt" style="display:none">
+    <div class="head-row"><h2>Comptes</h2><button class="add-btn" onclick="toggle('f-cpt')">+ Compte</button></div>
+    <div class="form" id="f-cpt">
+      <label>Nom du compte</label><input id="p-nom" placeholder="bestof.nomducreateur">
+      <div class="two">
+        <div><label>Plateforme</label><select id="p-plat"><option>TikTok</option><option>YouTube Shorts</option><option>Instagram Reels</option><option>X</option></select></div>
+        <div><label>Abonnés</label><input id="p-abo" type="number" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <label>Créateur associé</label><select id="p-crea"></select>
+      <label>Angle éditorial</label><input id="p-angle" placeholder="Moments drôles uniquement">
+      <label>Email du compte</label><input id="p-mail" placeholder="tiktok.client@tondomaine.com">
+      <label>Lien du profil</label><input id="p-url" placeholder="https://tiktok.com/@...">
+      <button class="save" onclick="addCpt()">Enregistrer le compte</button>
+      <div class="hint">Un angle éditorial différent par compte : c'est ce qui évite que l'algorithme traite tes publications comme des doublons.</div>
+    </div>
+    <div id="list-cpt"></div>
+  </div>
+</section>
+
+<!-- ══════════ FACTURES ══════════ -->
+<section class="view" id="v-fact">
+  <div class="head-row"><h2>Factures</h2><button class="add-btn" onclick="toggle('f-fact')">+ Facture</button></div>
+  <div class="form" id="f-fact">
+    <label>Client</label><select id="fa-client"></select>
+    <div class="two">
+      <div><label>Échéance</label><input id="fa-ech" type="date"></div>
+      <div><label>TVA (%)</label><input id="fa-tva" type="number" inputmode="decimal" value="0"></div>
+    </div>
+    <label>Reprendre une campagne (optionnel)</label><select id="fa-camp"></select>
+    <button class="save" onclick="addFact()">Créer la facture</button>
+  </div>
+  <div id="list-fact"></div>
+</section>
+
+<!-- ══════════ COMPTA ══════════ -->
+<section class="view" id="v-compta">
+  <div class="head-row"><h2>Comptabilité</h2><button class="add-btn ghost" onclick="toggle('f-dep')">+ Dépense</button></div>
+  <div class="form" id="f-dep">
+    <label>Libellé</label><input id="d-lib" placeholder="Abonnement CapCut Pro">
+    <div class="two">
+      <div><label>Montant (€)</label><input id="d-mnt" type="number" inputmode="decimal" placeholder="19.90"></div>
+      <div><label>Catégorie</label><select id="d-cat"><option>Logiciels</option><option>Matériel</option><option>Sous-traitance</option><option>Nom de domaine</option><option>Publicité</option><option>Autre</option></select></div>
+    </div>
+    <label>Date</label><input id="d-date" type="date">
+    <button class="save" onclick="addDep()">Enregistrer la dépense</button>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat green"><span>Encaissé</span><b id="cEncaisse">0€</b></div>
+    <div class="stat"><span>En attente</span><b id="cAttente">0€</b></div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat red"><span>Dépenses</span><b id="cDep">0€</b></div>
+    <div class="stat"><span>Résultat</span><b id="cNet">0€</b></div>
+  </div>
+
+  <div class="card">
+    <div class="meta" style="margin:0 0 4px;font-weight:700;color:var(--ink)">Encaissements sur 6 mois</div>
+    <div class="chart" id="chart"></div>
+    <div class="chart-x" id="chartX"></div>
+  </div>
+
+  <h2 style="font-size:18px;margin:22px 0 12px">Dépenses</h2>
+  <div id="list-dep"></div>
+</section>
+
+<!-- ══════════ GUIDE ══════════ -->
+<section class="view" id="v-guide">
+  <div class="seg">
+    <button class="on" data-g="plan" onclick="segG('plan')">Plan 30 j</button>
+    <button data-g="argu" onclick="segG('argu')">Arguments</button>
+    <button data-g="modl" onclick="segG('modl')">Modèles</button>
+  </div>
+
+  <div id="g-plan">
+    <div class="head-row"><h2>Plan de lancement</h2><span class="tag" id="plan-pct">0%</span></div>
+    <div class="bar" style="margin:0 0 16px"><i id="plan-bar" style="width:0%"></i></div>
+    <div id="list-taches"></div>
+  </div>
+
+  <div id="g-argu" style="display:none">
+    <h2 style="font-size:20px;margin-bottom:12px">Arguments de vente</h2>
+    <div id="list-argu"></div>
+    <h2 style="font-size:20px;margin:24px 0 12px">Réponses aux objections</h2>
+    <div id="list-obj"></div>
+    <h2 style="font-size:20px;margin:24px 0 12px">À ne jamais faire</h2>
+    <div id="list-non"></div>
+  </div>
+
+  <div id="g-modl" style="display:none">
+    <h2 style="font-size:20px;margin-bottom:12px">Générer un document</h2>
+    <div class="hint" style="margin-bottom:14px">Ces documents se remplissent tout seuls avec tes vraies données. Aucun ne nécessite de clé API.</div>
+    <div class="gen">
+      <button onclick="genMessage()">Message de démarchage<span>Personnalisé au créateur choisi, avec tes chiffres réels</span></button>
+      <button onclick="genBilan()">Bilan de fin d'essai<span>Le document qui transforme l'essai gratuit en contrat</span></button>
+      <button onclick="genAutorisation()">Autorisation d'exploitation<span>À faire signer avant toute publication. Imprimable</span></button>
+      <button onclick="genRelance()">Relance de paiement<span>Reprend la facture impayée choisie</span></button>
+      <button onclick="genBio()">Structure d'un compte<span>Nom, angle et bio pour un nouveau compte de diffusion</span></button>
+      <button onclick="genTarifs()">Proposition tarifaire<span>Les trois formules à présenter au client</span></button>
+    </div>
+  </div>
+</section>
+
+<div class="foot">
+  <span id="save-note">Données enregistrées sur cet appareil</span><br>
+  <button onclick="toggle('f-reg')">Mes informations</button> ·
+  <button onclick="exporter()">Exporter</button> ·
+  <button onclick="document.getElementById('imp').click()">Importer</button>
+  <input type="file" id="imp" accept="application/json" hidden onchange="importer(this)">
+  <div class="form" id="f-reg" style="text-align:left;margin-top:14px">
+    <label>Nom de l'entreprise</label><input id="g-nom" placeholder="Maison Clipping">
+    <label>Adresse</label><input id="g-adr" placeholder="12 rue... 75000 Paris">
+    <div class="two">
+      <div><label>SIRET</label><input id="g-siret"></div>
+      <div><label>Email</label><input id="g-mail"></div>
+    </div>
+    <label>IBAN</label><input id="g-iban">
+    <label>Mention légale (bas de facture)</label><input id="g-mention" placeholder="TVA non applicable, art. 293 B du CGI">
+    <label>Clé API Claude (optionnel)</label>
+    <input id="g-cle" type="password" placeholder="sk-ant-...">
+    <div class="hint">Ta clé reste sur cet appareil et n'est jamais enregistrée dans le fichier ni dans tes exports. Crée-la sur console.anthropic.com. Sans clé, l'app fonctionne normalement, seuls les boutons violets « IA » sont inactifs.</div>
+    <button class="save" onclick="saveReg()">Enregistrer</button>
+  </div>
+</div>
+</main>
+
+<nav>
+  <button class="on" data-v="studio" onclick="go('studio')"><b>✂</b>Studio</button>
+  <button data-v="clips" onclick="go('clips')"><b>▸</b>Clips</button>
+  <button data-v="reseau" onclick="go('reseau')"><b>●</b>Réseau</button>
+  <button data-v="fact" onclick="go('fact')"><b>§</b>Factures</button>
+  <button data-v="compta" onclick="go('compta')"><b>€</b>Compta</button>
+  <button data-v="guide" onclick="go('guide')"><b>★</b>Guide</button>
+</nav>
+
+<div class="modal" id="modal" onclick="if(event.target.id==='modal')fermer()">
+  <div class="sheet">
+    <h3 id="modal-t">Claude</h3>
+    <pre id="modal-x"></pre>
+    <div class="row-actions">
+      <button class="chip main" onclick="copierModal()">Copier</button>
+      <button class="chip" onclick="imprimerModal()">Imprimer</button>
+      <button class="chip" onclick="fermer()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div id="print-zone"></div>
+
+<script>
+/* ═════════ STOCKAGE ═════════ */
+var memoire=null;
+function lire(){ try{var b=localStorage.getItem("clipping3");return b?JSON.parse(b):null;}catch(e){return memoire;} }
+function ecrire(){
+  memoire=JSON.parse(JSON.stringify(S));
+  try{ localStorage.setItem("clipping3",JSON.stringify(S)); }
+  catch(e){ $("save-note").textContent="Sauvegarde locale indisponible ici — pense à exporter"; }
+}
+function cle(){ try{return localStorage.getItem("cle_claude")||"";}catch(e){return window._cle||"";} }
+function setCle(v){ try{localStorage.setItem("cle_claude",v);}catch(e){window._cle=v;} }
+var vide0={clips:[],campagnes:[],createurs:[],briefs:[],factures:[],depenses:[],comptes:[],taches:{},config:{}};
+var S=Object.assign({},vide0,lire()||{});
+
+/* ═════════ OUTILS ═════════ */
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function $(x){return document.getElementById(x);}
+function n(v){return (+v||0).toLocaleString("fr-FR");}
+function euro(v){return (Math.round((+v||0)*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:2})+"€";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
+function jour(d){return d?new Date(d).toLocaleDateString("fr-FR"):"—";}
+function toggle(f){$(f).classList.toggle("open");}
+function go(v){
+  ["studio","clips","reseau","fact","compta","guide"].forEach(function(x){$("v-"+x).classList.toggle("on",x===v);});
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v);});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function seg(s){
+  ["pipe","camp","cpt"].forEach(function(x){$("s-"+x).style.display = x===s?"block":"none";});
+  document.querySelectorAll(".seg button").forEach(function(b){b.classList.toggle("on",b.dataset.s===s);});
+}
+function segG(s){
+  ["plan","argu","modl"].forEach(function(x){$("g-"+x).style.display=x===s?"block":"none";});
+  document.querySelectorAll("#v-guide .seg button").forEach(function(b){b.classList.toggle("on",b.dataset.g===s);});
+}
+function nom(liste,i,def){var o=S[liste].find(function(x){return x.id===i;});return o?o.nom:(def||"—");}
+function vuesCampagne(cid){return S.clips.filter(function(c){return c.campagneId===cid;}).reduce(function(t,c){return t+(+c.vues||0);},0);}
+function totalFact(f){
+  var ht=(f.lignes||[]).reduce(function(t,l){return t+l.qte*l.pu;},0);
+  return {ht:ht,tva:ht*(f.tva||0)/100,ttc:ht*(1+(f.tva||0)/100)};
+}
+
+/* ═════════ CLAUDE ═════════ */
+function ouvrir(t,x){ $("modal-t").textContent=t; $("modal-x").textContent=x; $("modal").classList.add("open"); }
+function fermer(){ $("modal").classList.remove("open"); }
+function copierModal(){
+  var t=$("modal-x").textContent;
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ $("modal-t").textContent="Copié"; });
+  else prompt("Copie ce texte :",t);
+}
+function imprimerModal(){
+  $("print-zone").innerHTML='<h1>'+esc($("modal-t").textContent)+'</h1>'
+    +'<div style="white-space:pre-wrap;font-size:14px;line-height:1.7;margin-top:20px">'+esc($("modal-x").textContent)+'</div>';
+  window.print();
+}
+function claude(titre,systeme,message){
+  var k=cle();
+  if(!k){ alert("Ajoute d'abord ta clé API Claude dans « Mes informations », en bas de l'écran."); return; }
+  ouvrir(titre,"Rédaction en cours…");
+  fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{
+      "x-api-key":k,
+      "anthropic-version":"2023-06-01",
+      "content-type":"application/json",
+      "anthropic-dangerous-direct-browser-access":"true"
+    },
+    body:JSON.stringify({
+      model:"claude-sonnet-5",
+      max_tokens:1200,
+      system:systeme,
+      messages:[{role:"user",content:message}]
+    })
+  })
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d.error){ ouvrir(titre,"Erreur : "+d.error.message); return; }
+    ouvrir(titre,(d.content||[]).map(function(b){return b.text||"";}).join("\n").trim());
+  })
+  .catch(function(e){ ouvrir(titre,"Connexion impossible. Vérifie ta clé et ta connexion.\n\n"+e.message); });
+}
+var CONTEXTE = function(){
+  var c=S.config;
+  return "Tu écris pour "+(c.nom||"Maison Clipping")+", une société de clipping qui découpe les lives et vidéos longues de créateurs en formats courts (TikTok, Shorts, Reels) pour leur ramener de l'audience. "
+    +"Écris en français, ton direct et professionnel, sans flatterie ni superlatifs creux. Pas d'emoji. Va droit au but.";
+};
+
+function iaMessage(i){
+  var c=S.createurs.find(function(x){return x.id===i;});
+  var comptes=S.comptes.length, abo=S.comptes.reduce(function(t,p){return t+(+p.abonnes||0);},0);
+  var vues=S.clips.reduce(function(t,x){return t+(+x.vues||0);},0);
+  claude("Message de démarchage",CONTEXTE(),
+    "Rédige un message de démarchage court (150 mots max) à envoyer en DM à ce créateur :\n"
+    +"- Nom : "+c.nom+"\n- Plateforme : "+c.plateforme+" "+(c.handle||"")+"\n- Ce que je sais de lui : "+(c.note||"rien de précis")+"\n\n"
+    +"Mes preuves à utiliser si elles sont crédibles : "+comptes+" comptes de diffusion, "+n(abo)+" abonnés cumulés, "+n(vues)+" vues générées.\n"
+    +"Structure : accroche personnalisée, ce que je fais pour lui, l'offre d'essai gratuit de 3 clips, une question finale simple. "
+    +"N'invente aucun chiffre au-delà de ceux fournis.");
+}
+function iaTitres(i){
+  var b=S.briefs.find(function(x){return x.id===i;});
+  claude("Idées d'accroches",CONTEXTE(),
+    "Propose 8 accroches de clips courts pour cette commande :\n"
+    +"- Titre : "+b.titre+"\n- Format : "+b.format+"\n- Demande du client : "+(b.notes||"aucune précision")+"\n"
+    +"- Moments retenus : "+(b.timecodes.map(function(t){return t.t+" "+t.note;}).join(" / ")||"aucun")+"\n\n"
+    +"Chaque accroche fait moins de 10 mots, donne envie de rester les 3 premières secondes, et évite le putaclic mensonger.");
+}
+function iaRelance(i){
+  var f=S.factures.find(function(x){return x.id===i;});
+  claude("Relance de paiement",CONTEXTE(),
+    "Rédige une relance de paiement polie mais ferme :\n- Facture : "+f.num+"\n- Client : "+nom("createurs",f.clientId,"le client")
+    +"\n- Montant : "+euro(totalFact(f).ttc)+"\n- Échéance : "+jour(f.echeance)
+    +"\n\nCourt, sans agressivité, avec un rappel du moyen de paiement et une date butoir proposée.");
+}
+function iaAngles(){
+  var noms=S.createurs.filter(function(x){return x.statut==="client";}).map(function(x){return x.nom+" ("+x.plateforme+", "+(x.note||"")+")";}).join(" ; ");
+  claude("Angles de comptes",CONTEXTE(),
+    "Propose 5 concepts de comptes de diffusion distincts pour republier les clips de mes clients : "+(noms||"un créateur gaming généraliste")+".\n"
+    +"Pour chaque concept : un nom de compte, l'angle éditorial, le type de moments à y publier et une bio de 2 lignes. "
+    +"Les concepts doivent être vraiment différents les uns des autres, pas des variantes du même compte.");
+}
+
+/* ═════════ GUIDE ═════════ */
+var TACHES=[
+ {id:"t1",s:"Semaine 1 — Préparer",t:"Publier l'app sur GitHub Pages",d:"Settings → Pages → branche main → Save"},
+ {id:"t2",s:"",t:"Remplir « Mes informations »",d:"Nom, adresse, email : ça alimente tes factures et tes documents"},
+ {id:"t3",s:"",t:"Installer CapCut",d:"Gratuit, sous-titres automatiques inclus"},
+ {id:"t4",s:"",t:"Monter 5 clips d'entraînement",d:"Sans les publier. Le but est de fixer ton style"},
+ {id:"t5",s:"",t:"Définir ton style",d:"Police de sous-titres, type de hook, durée cible 20 à 45 secondes"},
+ {id:"t6",s:"",t:"Repérer 20 créateurs",d:"Onglet Prospection. Priorité : live long, peu de format court, communauté active"},
+ {id:"t7",s:"Semaine 2 — Démarcher",t:"Créer 3 comptes de diffusion",d:"Un Gmail par compte, trois angles vraiment différents"},
+ {id:"t8",s:"",t:"Envoyer 10 messages de démarchage",d:"Un par jour, jamais en rafale. Onglet Modèles"},
+ {id:"t9",s:"",t:"Livrer les essais sous 72 heures",d:"3 clips gratuits par créateur intéressé"},
+ {id:"t10",s:"",t:"Faire signer l'autorisation",d:"Avant toute publication, sans exception"},
+ {id:"t11",s:"Semaine 3 — Publier",t:"Publier chaque jour sur les 3 comptes",d:"1 post par jour et par compte, tenu dans la durée"},
+ {id:"t12",s:"",t:"Noter chaque clip dans l'app",d:"Avec son compte et ses vues, c'est ta preuve de résultat"},
+ {id:"t13",s:"",t:"Répondre aux commentaires",d:"Dans l'heure qui suit la publication. L'algorithme y est sensible"},
+ {id:"t14",s:"",t:"Relancer une seule fois",d:"5 à 7 jours après, deux lignes. Au-delà, tu passes au suivant"},
+ {id:"t15",s:"Semaine 4 — Convertir",t:"Mettre toutes tes vues à jour",d:"Avant d'envoyer le moindre bilan"},
+ {id:"t16",s:"",t:"Envoyer le bilan chiffré",d:"Onglet Modèles → Bilan de fin d'essai"},
+ {id:"t17",s:"",t:"Proposer un forfait mensuel",d:"Plus lisible qu'un prix au clip pour un premier contrat"},
+ {id:"t18",s:"",t:"Créer ta micro-entreprise",d:"Gratuit sur le site de l'INPI, dès qu'un accord est signé"},
+ {id:"t19",s:"",t:"Émettre ta première facture",d:"Onglet Factures, depuis la campagne"}
+];
+var ARGUS=[
+ ["Zéro travail supplémentaire","Il ne change rien à sa routine. Il continue son live, tu prends le VOD, tu montes, tu publies. C'est l'argument le plus fort auprès des créateurs déjà surchargés."],
+ ["Le format court est la seule porte d'entrée","Les recommandations TikTok, Shorts et Reels exposent le contenu à des gens qui ne le connaissent pas. Une chaîne longue ne recrute presque plus par elle-même. Le clip est la porte, sa chaîne est la destination."],
+ ["Le multi-comptes multiplie les chances","Un clip sur un seul compte a une chance de percer. Le même moment monté sous trois angles sur trois comptes thématiques en a trois. C'est ton avantage sur un clippeur amateur qui poste tout au même endroit."],
+ ["Tu es mesurable","Tu fournis des chiffres : vues générées, clips publiés, meilleur clip. Peu de prestataires créatifs chiffrent leur impact aussi clairement. Utilise tes vraies stats, jamais de chiffres inventés."],
+ ["Le risque est nul pour lui","L'essai gratuit de 3 clips supprime toute objection. Il ne signe rien, ne paie rien, il juge sur pièce."]
+];
+var OBJECTIONS=[
+ ["« J'ai déjà des clippeurs »","Parfait, ils font du volume. Moi je travaille sur des comptes thématiques dédiés avec un angle éditorial par compte. Les deux se complètent, ça ne cannibalise pas."],
+ ["« Ça coûte combien ? »","Ne donne jamais un prix avant l'essai. Réponds : on regarde ça après les 3 clips, tu sauras ce que ça vaut."],
+ ["« Je ne veux pas que mon contenu parte partout »","Tu gardes un droit de validation sur chaque clip avant publication, et tu peux tout faire retirer quand tu veux. C'est écrit dans l'accord."],
+ ["« Je n'ai pas le temps »","C'est exactement l'intérêt : tu n'as rien à faire. Tu me donnes le lien de tes VOD, je m'occupe du reste."],
+ ["« Pourquoi tu ferais ça gratuitement ? »","Parce que c'est plus rapide de te montrer que de te convaincre."]
+];
+var INTERDITS=[
+ ["Créer de faux comptes pour commenter","Détecté par les plateformes, et la sanction peut tomber sur le compte du créateur lui-même. Tu perdrais le client en même temps que tes comptes. L'engagement authentique pèse bien plus lourd dans l'algorithme."],
+ ["Publier sans autorisation écrite","Strike copyright, et réputation détruite dans un milieu où tout le monde se parle."],
+ ["Poster le même montage à l'identique partout","L'algorithme le traite comme du spam et enterre les publications."],
+ ["Promettre des résultats chiffrés","Promets un volume de travail, jamais un nombre de vues."]
+];
+function coche(i){ S.taches[i]=!S.taches[i]; ecrire(); rendre(); }
+
+/* ═════════ GÉNÉRATEURS ═════════ */
+function choisir(liste,label,filtre){
+  var l=S[liste].filter(filtre||function(){return true;});
+  if(!l.length){ alert("Ajoute d'abord "+label+" dans l'app."); return null; }
+  if(l.length===1) return l[0];
+  var txt=l.map(function(x,i){return (i+1)+". "+(x.nom||x.num);}).join("\n");
+  var r=prompt("Choisis un numéro :\n\n"+txt,"1");
+  if(r===null) return null;
+  return l[(+r||1)-1]||l[0];
+}
+function moi(){ return S.config.nom||"Maison Clipping"; }
+function statsGlobales(){
+  return {
+    comptes:S.comptes.length,
+    abonnes:S.comptes.reduce(function(t,p){return t+(+p.abonnes||0);},0),
+    vues:S.clips.reduce(function(t,x){return t+(+x.vues||0);},0),
+    clips:S.clips.length
+  };
+}
+function genMessage(){
+  var c=choisir("createurs","un créateur"); if(!c)return;
+  var g=statsGlobales();
+  var preuve = g.vues>0
+    ? "Aujourd'hui je gère "+g.comptes+" compte"+(g.comptes>1?"s":"")+" de diffusion, "+n(g.vues)+" vues générées sur "+g.clips+" clips."
+    : "Je démarre mon activité, donc je sélectionne peu de créateurs et je m'investis à fond sur chacun.";
+  ouvrir("Message pour "+c.nom,
+    "Salut "+c.nom+",\n\n"
+    +"Je regarde ton contenu sur "+c.plateforme+" depuis un moment"+(c.note?" — "+c.note:"")+". Il y a largement de quoi en tirer des formats courts, et c'est précisément ce que je fais : je découpe les lives et vidéos longues en clips verticaux pour TikTok, Shorts et Reels.\n\n"
+    +preuve+"\n\n"
+    +"Concrètement tu n'as rien à faire de plus : tu me donnes le lien de tes VOD, je monte, je publie sur des comptes dédiés avec ton pseudo visible et le renvoi vers tes chaînes. Tu valides chaque clip avant publication.\n\n"
+    +"Je te propose un test : 3 clips montés gratuitement sur ta dernière vidéo. Tu juges le résultat, sans engagement.\n\n"
+    +"Je te prépare ça ?\n\n"
+    +moi()+(S.config.email?"\n"+S.config.email:""));
+}
+function genBilan(){
+  var c=choisir("createurs","un créateur"); if(!c)return;
+  var camps=S.campagnes.filter(function(k){return k.createurId===c.id;}).map(function(k){return k.id;});
+  var cl=S.clips.filter(function(x){return camps.indexOf(x.campagneId)>=0;});
+  if(!cl.length) cl=S.clips.slice(0,3);
+  var v=cl.reduce(function(t,x){return t+(+x.vues||0);},0);
+  var best=cl.slice().sort(function(a,b){return (b.vues||0)-(a.vues||0);})[0];
+  ouvrir("Bilan — "+c.nom,
+    "Salut "+c.nom+",\n\nVoilà le bilan des clips publiés :\n\n"
+    +"— "+cl.length+" clip"+(cl.length>1?"s":"")+" publié"+(cl.length>1?"s":"")+"\n"
+    +"— "+n(v)+" vues cumulées\n"
+    +(best?"— Meilleur clip : "+best.titre+", "+n(best.vues)+" vues\n":"")
+    +"— Moyenne par clip : "+n(Math.round(v/(cl.length||1)))+" vues\n\n"
+    +"Si tu veux qu'on continue, je propose un forfait mensuel : [nombre] clips par mois pour [montant] €, publiés sur les comptes dédiés, avec ton accord sur chaque clip avant publication.\n\n"
+    +"Je peux démarrer dès [date]. Dis-moi ce que tu en penses.\n\n"+moi());
+}
+function genAutorisation(){
+  var c=choisir("createurs","un créateur"); if(!c)return;
+  var cpt=S.comptes.filter(function(p){return p.createurId===c.id;});
+  ouvrir("Autorisation — "+c.nom,
+    "AUTORISATION D'EXPLOITATION DE CONTENU\n\n"
+    +"Je soussigné(e) "+c.nom+", exerçant sous le pseudonyme "+(c.handle||"[pseudo]")+", autorise "+moi()
+    +(S.config.siret?" (SIRET "+S.config.siret+")":"")+" à :\n\n"
+    +"— extraire des séquences de mes contenus publiés sur "+c.plateforme+" ;\n"
+    +"— les monter, sous-titrer et adapter aux formats courts ;\n"
+    +"— les publier sur les comptes de diffusion suivants :\n"
+    +(cpt.length?cpt.map(function(p){return "   • "+p.nom+" ("+p.plateforme+")";}).join("\n"):"   • [à compléter]")+"\n\n"
+    +"CONDITIONS\n\n"
+    +"1. Chaque publication mentionne visiblement mon pseudonyme et renvoie vers mes chaînes officielles.\n"
+    +"2. Je conserve la propriété intégrale de mes contenus d'origine.\n"
+    +"3. Je peux demander le retrait de toute publication, sans justification, sous 48 heures.\n"
+    +"4. Le prestataire s'engage à ne pas dénaturer le propos tenu dans les extraits.\n"
+    +"5. Autorisation valable [durée], résiliable par l'une ou l'autre partie avec un préavis de 15 jours.\n\n"
+    +"Fait à ______________, le "+new Date().toLocaleDateString("fr-FR")+"\n\n"
+    +"Le créateur                                Le prestataire\n"
+    +(c.nom)+"                                   "+moi()+"\n\n\n"
+    +"Signature                                  Signature\n\n\n"
+    +"— Ce modèle n'a pas été rédigé par un juriste. Pour un contrat à enjeu financier important, fais-le relire par un professionnel.");
+}
+function genRelance(){
+  var f=choisir("factures","une facture",function(x){return x.statut!=="payee";}); if(!f)return;
+  var t=totalFact(f);
+  ouvrir("Relance "+f.num,
+    "Bonjour "+nom("createurs",f.clientId,"")+",\n\n"
+    +"Je reviens vers toi au sujet de la facture "+f.num+" d'un montant de "+euro(t.ttc)
+    +", dont l'échéance était fixée au "+jour(f.echeance)+".\n\n"
+    +"Sauf erreur de ma part, le règlement ne m'est pas encore parvenu. Peux-tu me confirmer une date de paiement ?\n\n"
+    +(S.config.iban?"Coordonnées bancaires : "+S.config.iban+"\n\n":"")
+    +"Merci d'avance,\n"+moi()+(S.config.email?"\n"+S.config.email:""));
+}
+function genBio(){
+  var c=choisir("createurs","un créateur"); if(!c)return;
+  var p=(c.handle||c.nom).replace(/^@/,"");
+  ouvrir("Structure de compte",
+    "TROIS COMPTES POUR "+c.nom.toUpperCase()+"\n\n"
+    +"COMPTE A — Les moments drôles\n"
+    +"Nom : bestof."+p+"\n"
+    +"Angle : rires, réactions, punchlines. Montage rapide, sous-titres marqués.\n"
+    +"Bio : Les meilleurs moments de "+(c.handle||c.nom)+". En live sur "+c.plateforme+".\n\n"
+    +"COMPTE B — Les moments forts\n"
+    +"Nom : "+p+".moments\n"
+    +"Angle : émotion, moments sincères, réactions marquantes. Montage plus lent, musique discrète.\n"
+    +"Bio : Ce qu'il faut retenir des lives de "+(c.handle||c.nom)+".\n\n"
+    +"COMPTE C — Thématique\n"
+    +"Nom : "+p+".[thème]\n"
+    +"Angle : un sujet précis de son univers (gaming, débat, réactions). Un seul thème, jamais de mélange.\n"
+    +"Bio : [thème] avec "+(c.handle||c.nom)+". Chaîne complète en lien.\n\n"
+    +"RÈGLES COMMUNES\n"
+    +"— Le pseudo du créateur visible dès la première seconde de la vidéo, pas seulement en bio\n"
+    +"— 1 publication par jour et par compte, tenue dans la durée\n"
+    +"— Le même moment peut nourrir les trois comptes, à condition que le montage change vraiment\n"
+    +"— Trois bios différentes, trois styles de miniature\n\n"
+    +"Commence par un seul créateur et trois comptes. Dix comptes non nourris meurent en deux semaines.");
+}
+function genTarifs(){
+  ouvrir("Proposition tarifaire",
+    "TROIS FORMULES — "+moi().toUpperCase()+"\n\n"
+    +"1. AU CLIP\n"
+    +"Prix fixe par clip livré. Pour un créateur qui teste, sur petit volume.\n"
+    +"Repère : un clip soigné demande 30 à 60 minutes de montage. Fixe ton prix sur ton temps réel, pas sur ce que tu crois que le client peut payer.\n\n"
+    +"2. FORFAIT MENSUEL — à privilégier\n"
+    +"Un nombre de clips garanti chaque mois, montant fixe. C'est la formule la plus lisible pour un premier contrat, et elle te donne un revenu prévisible.\n\n"
+    +"3. CPM\n"
+    +"Un prix pour 1000 vues générées. Tu n'es payé que si ça marche, donc c'est le plus facile à vendre à un créateur établi.\n"
+    +"Attention : fixe toujours un plancher mensuel, sinon un mois faible te met en difficulté.\n\n"
+    +"CE QUI EST INCLUS DANS TOUTES LES FORMULES\n"
+    +"— Sélection des moments et montage vertical avec sous-titres\n"
+    +"— Publication sur les comptes dédiés, pseudo du créateur visible\n"
+    +"— Validation du créateur sur chaque clip avant publication\n"
+    +"— Bilan chiffré mensuel : vues, meilleurs clips, progression\n\n"
+    +"NE DONNE JAMAIS UN PRIX AVANT L'ESSAI GRATUIT.");
+}
+
+/* ═════════ AJOUTS ═════════ */
+function addBrief(){
+  var t=$("b-titre").value.trim(); if(!t){$("b-titre").focus();return;}
+  S.briefs.unshift({id:id(),titre:t,clientId:$("b-client").value,source:$("b-src").value.trim(),
+    format:$("b-format").value,deadline:$("b-dead").value,notes:$("b-notes").value.trim(),statut:"afaire",timecodes:[]});
+  $("b-titre").value=$("b-src").value=$("b-notes").value="";
+  toggle("f-brief");ecrire();rendre();
+}
+function addClip(){
+  var t=$("c-titre").value.trim(); if(!t){$("c-titre").focus();return;}
+  S.clips.unshift({id:id(),titre:t,url:$("c-url").value.trim(),campagneId:$("c-camp").value,
+    compteId:$("c-cpt").value,vues:+$("c-vues").value||0,date:new Date().toISOString()});
+  $("c-titre").value=$("c-url").value=$("c-vues").value="";
+  toggle("f-clip");ecrire();rendre();
+}
+function addCrea(){
+  var t=$("r-nom").value.trim(); if(!t){$("r-nom").focus();return;}
+  S.createurs.unshift({id:id(),nom:t,plateforme:$("r-plat").value,handle:$("r-handle").value.trim(),
+    contact:$("r-contact").value.trim(),note:$("r-note").value.trim(),statut:"aContacter"});
+  $("r-nom").value=$("r-handle").value=$("r-contact").value=$("r-note").value="";
+  toggle("f-crea");ecrire();rendre();
+}
+function addCamp(){
+  var t=$("k-nom").value.trim(); if(!t){$("k-nom").focus();return;}
+  S.campagnes.unshift({id:id(),nom:t,createurId:$("k-crea").value,cpm:+$("k-cpm").value||0,
+    objectif:+$("k-obj").value||0,statut:"active"});
+  $("k-nom").value=$("k-cpm").value=$("k-obj").value="";
+  toggle("f-camp");ecrire();rendre();
+}
+function addCpt(){
+  var t=$("p-nom").value.trim(); if(!t){$("p-nom").focus();return;}
+  S.comptes.unshift({id:id(),nom:t,plateforme:$("p-plat").value,abonnes:+$("p-abo").value||0,
+    createurId:$("p-crea").value,angle:$("p-angle").value.trim(),email:$("p-mail").value.trim(),url:$("p-url").value.trim()});
+  $("p-nom").value=$("p-abo").value=$("p-angle").value=$("p-mail").value=$("p-url").value="";
+  toggle("f-cpt");ecrire();rendre();
+}
+function addFact(){
+  var num=(S.config.prefixe||"F")+"-"+new Date().getFullYear()+"-"+String(S.factures.length+1).padStart(3,"0");
+  var lignes=[],kid=$("fa-camp").value;
+  if(kid){
+    var k=S.campagnes.find(function(x){return x.id===kid;}), v=vuesCampagne(kid);
+    lignes.push({desc:"Campagne "+k.nom+" — "+n(v)+" vues",qte:v/1000,pu:k.cpm||0});
+  }
+  S.factures.unshift({id:id(),num:num,clientId:$("fa-client").value,date:new Date().toISOString(),
+    echeance:$("fa-ech").value,tva:+$("fa-tva").value||0,lignes:lignes,statut:"brouillon"});
+  toggle("f-fact");ecrire();rendre();
+}
+function addDep(){
+  var t=$("d-lib").value.trim(); if(!t){$("d-lib").focus();return;}
+  S.depenses.unshift({id:id(),libelle:t,montant:+$("d-mnt").value||0,categorie:$("d-cat").value,
+    date:$("d-date").value||new Date().toISOString().slice(0,10)});
+  $("d-lib").value=$("d-mnt").value="";
+  toggle("f-dep");ecrire();rendre();
+}
+function saveReg(){
+  S.config={nom:$("g-nom").value.trim(),adresse:$("g-adr").value.trim(),siret:$("g-siret").value.trim(),
+    email:$("g-mail").value.trim(),iban:$("g-iban").value.trim(),mention:$("g-mention").value.trim(),prefixe:"F"};
+  if($("g-cle").value.trim()) setCle($("g-cle").value.trim());
+  toggle("f-reg");ecrire();rendre();
+}
+
+/* ═════════ ACTIONS ═════════ */
+var ETAPES=["afaire","montage","validation","publie"];
+var LABEL={afaire:"À faire",montage:"En montage",validation:"À valider",publie:"Publié"};
+function avancer(i){var b=S.briefs.find(function(x){return x.id===i;});b.statut=ETAPES[Math.min(ETAPES.indexOf(b.statut)+1,3)];ecrire();rendre();}
+function addTC(i){
+  var t=prompt("Moment à clipper (ex : 1:24:10 → 1:24:38)"); if(!t)return;
+  var note=prompt("Note de montage (optionnel)")||"";
+  S.briefs.find(function(x){return x.id===i;}).timecodes.push({t:t,note:note});ecrire();rendre();
+}
+function delTC(i,k){S.briefs.find(function(x){return x.id===i;}).timecodes.splice(k,1);ecrire();rendre();}
+var PIPE=["aContacter","contacte","discussion","client"];
+var PLABEL={aContacter:"À contacter",contacte:"Contacté",discussion:"En discussion",client:"Client"};
+function avancerPipe(i){var c=S.createurs.find(function(x){return x.id===i;});c.statut=PIPE[Math.min(PIPE.indexOf(c.statut)+1,3)];ecrire();rendre();}
+function majVues(i){
+  var c=S.clips.find(function(x){return x.id===i;});
+  var v=prompt("Nombre de vues pour « "+c.titre+" »",c.vues); if(v===null)return;
+  c.vues=+v||0;ecrire();rendre();
+}
+function majAbo(i){
+  var p=S.comptes.find(function(x){return x.id===i;});
+  var v=prompt("Nombre d'abonnés de "+p.nom,p.abonnes); if(v===null)return;
+  p.abonnes=+v||0;ecrire();rendre();
+}
+function basculer(i){var k=S.campagnes.find(function(x){return x.id===i;});k.statut=k.statut==="active"?"terminee":"active";ecrire();rendre();}
+function addLigne(i){
+  var d=prompt("Description de la ligne"); if(!d)return;
+  var q=+prompt("Quantité",1)||1, p=+prompt("Prix unitaire (€)",0)||0;
+  S.factures.find(function(x){return x.id===i;}).lignes.push({desc:d,qte:q,pu:p});ecrire();rendre();
+}
+function delLigne(i,k){S.factures.find(function(x){return x.id===i;}).lignes.splice(k,1);ecrire();rendre();}
+function statutFact(i){
+  var f=S.factures.find(function(x){return x.id===i;}),s=["brouillon","envoyee","payee"];
+  f.statut=s[(s.indexOf(f.statut)+1)%3];
+  f.datePaiement=f.statut==="payee"?new Date().toISOString():null;
+  ecrire();rendre();
+}
+function suppr(type,i){
+  if(!confirm("Supprimer définitivement ?"))return;
+  S[type]=S[type].filter(function(x){return x.id!==i;});ecrire();rendre();
+}
+function imprimer(i){
+  var f=S.factures.find(function(x){return x.id===i;});
+  var t=totalFact(f),c=S.config,cl=S.createurs.find(function(x){return x.id===f.clientId;});
+  $("print-zone").innerHTML=
+    '<h1>Facture '+esc(f.num)+'</h1>'
+    +'<div style="font-size:13px;color:#555">Émise le '+jour(f.date)+' · Échéance '+jour(f.echeance)+'</div>'
+    +'<div style="display:flex;justify-content:space-between;margin-top:30px;font-size:13px;line-height:1.7">'
+    +'<div><b>'+esc(c.nom||"Maison Clipping")+'</b><br>'+esc(c.adresse||"")+'<br>'+(c.siret?"SIRET "+esc(c.siret)+"<br>":"")+esc(c.email||"")+'</div>'
+    +'<div style="text-align:right"><b>Client</b><br>'+esc(cl?cl.nom:"—")+'<br>'+esc(cl&&cl.contact?cl.contact:"")+'</div></div>'
+    +'<table><tr><th>Description</th><th class="r">Qté</th><th class="r">P.U.</th><th class="r">Total</th></tr>'
+    +f.lignes.map(function(l){return '<tr><td>'+esc(l.desc)+'</td><td class="r">'+l.qte.toLocaleString("fr-FR")+'</td><td class="r">'+euro(l.pu)+'</td><td class="r">'+euro(l.qte*l.pu)+'</td></tr>';}).join("")
+    +'<tr><td colspan="3" class="r">Total HT</td><td class="r">'+euro(t.ht)+'</td></tr>'
+    +'<tr><td colspan="3" class="r">TVA '+(f.tva||0)+'%</td><td class="r">'+euro(t.tva)+'</td></tr>'
+    +'<tr><td colspan="3" class="r"><b>Total TTC</b></td><td class="r"><b>'+euro(t.ttc)+'</b></td></tr></table>'
+    +'<div style="margin-top:30px;font-size:12px;color:#555;line-height:1.8">'
+    +(c.iban?'IBAN : '+esc(c.iban)+'<br>':'')+esc(c.mention||"")+'</div>';
+  window.print();
+}
+
+/* ═════════ SAUVEGARDE ═════════ */
+function exporter(){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));
+  a.download="clipping-"+new Date().toISOString().slice(0,10)+".json";a.click();
+}
+function importer(el){
+  var f=el.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{S=Object.assign({},vide0,JSON.parse(r.result));ecrire();rendre();}
+    catch(e){alert("Fichier illisible. Choisis un fichier exporté depuis l'app.");}
+  };
+  r.readAsText(f);
+}
+
+/* ═════════ AFFICHAGE ═════════ */
+function vide(t,s){return '<div class="empty"><b>'+t+'</b>'+s+'</div>';}
+
+function rendre(){
+  var c=S.config;
+  $("ent-nom").textContent=c.nom||"Maison Clipping";
+  $("today").textContent=new Date().toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  ["g-nom","g-adr","g-siret","g-mail","g-iban","g-mention"].forEach(function(k,j){
+    $(k).value=[c.nom,c.adresse,c.siret,c.email,c.iban,c.mention][j]||"";});
+  if(cle()) $("g-cle").placeholder="Clé enregistrée — laisse vide pour la garder";
+
+  var totalVues=S.clips.reduce(function(t,x){return t+(+x.vues||0);},0);
+  var encaisse=S.factures.filter(function(f){return f.statut==="payee";}).reduce(function(t,f){return t+totalFact(f).ttc;},0);
+  var attente=S.factures.filter(function(f){return f.statut!=="payee";}).reduce(function(t,f){return t+totalFact(f).ttc;},0);
+  var dep=S.depenses.reduce(function(t,d){return t+(+d.montant||0);},0);
+
+  $("totalVues").innerHTML=n(totalVues)+"<small>vues</small>";
+  $("mAMonter").textContent=S.briefs.filter(function(b){return b.statut!=="publie";}).length;
+  $("mEncaisser").textContent=euro(attente);
+  $("mComptes").textContent=S.comptes.length;
+
+  var optCrea=S.createurs.map(function(x){return '<option value="'+x.id+'">'+esc(x.nom)+'</option>';}).join("");
+  $("b-client").innerHTML='<option value="">Sans client</option>'+optCrea;
+  $("k-crea").innerHTML='<option value="">Sans client</option>'+optCrea;
+  $("fa-client").innerHTML='<option value="">Sans client</option>'+optCrea;
+  $("p-crea").innerHTML='<option value="">Sans créateur</option>'+optCrea;
+  $("c-camp").innerHTML='<option value="">Sans campagne</option>'+S.campagnes.map(function(k){return '<option value="'+k.id+'">'+esc(k.nom)+'</option>';}).join("");
+  $("c-cpt").innerHTML='<option value="">Non précisé</option>'+S.comptes.map(function(p){return '<option value="'+p.id+'">'+esc(p.nom)+'</option>';}).join("");
+  $("fa-camp").innerHTML='<option value="">Aucune</option>'+S.campagnes.map(function(k){return '<option value="'+k.id+'">'+esc(k.nom)+' — '+euro(vuesCampagne(k.id)/1000*(k.cpm||0))+'</option>';}).join("");
+
+  /* briefs */
+  var ordre={afaire:0,montage:1,validation:2,publie:3};
+  $("list-briefs").innerHTML=S.briefs.length?S.briefs.slice().sort(function(a,b){return ordre[a.statut]-ordre[b.statut];}).map(function(b){
+    var cls={afaire:"hot",montage:"",validation:"warn",publie:"ok"}[b.statut];
+    return '<div class="card"><div class="card-top"><div>'
+      +'<h3>'+esc(b.titre)+'</h3><div class="meta">'+esc(nom("createurs",b.clientId,"Sans client"))+' · '+esc(b.format||"")
+      +(b.deadline?' · à livrer le '+jour(b.deadline):'')+'</div></div>'
+      +'<span class="tag '+cls+'">'+LABEL[b.statut]+'</span></div>'
+      +(b.notes?'<div class="meta" style="margin-top:10px;padding:10px;background:var(--paper);border-radius:9px">'+esc(b.notes)+'</div>':'')
+      +b.timecodes.map(function(t,k){return '<div class="tc"><span><code>'+esc(t.t)+'</code>'+(t.note?' — '+esc(t.note):'')+'</span><button onclick="delTC(\''+b.id+'\','+k+')">×</button></div>';}).join("")
+      +'<div class="row-actions">'
+      +'<button class="chip main" onclick="addTC(\''+b.id+'\')">+ Moment</button>'
+      +'<button class="chip ia" onclick="iaTitres(\''+b.id+'\')">Idées d\'accroches</button>'
+      +(b.statut!=="publie"?'<button class="chip" onclick="avancer(\''+b.id+'\')">→ '+LABEL[ETAPES[ETAPES.indexOf(b.statut)+1]]+'</button>':'')
+      +(b.source?'<a class="chip" href="'+esc(b.source)+'" target="_blank" rel="noopener">Source</a>':'')
+      +'<button class="chip danger" onclick="suppr(\'briefs\',\''+b.id+'\')">Supprimer</button></div></div>';
+  }).join(""):vide("Aucune commande","Crée une commande quand un client te demande des clips.");
+
+  /* clips */
+  $("list-clips").innerHTML=S.clips.length?S.clips.map(function(x){
+    return '<div class="card"><div class="card-top"><div>'
+      +'<h3>'+esc(x.titre)+'</h3><div class="meta">'+esc(nom("campagnes",x.campagneId,"Sans campagne"))
+      +(x.compteId?' · '+esc(nom("comptes",x.compteId,"")):'')+' · '+jour(x.date)+'</div>'
+      +'</div><div class="num">'+n(x.vues)+'</div></div>'
+      +'<div class="row-actions"><button class="chip" onclick="majVues(\''+x.id+'\')">Mettre à jour les vues</button>'
+      +(x.url?'<a class="chip" href="'+esc(x.url)+'" target="_blank" rel="noopener">Ouvrir</a>':'')
+      +'<button class="chip danger" onclick="suppr(\'clips\',\''+x.id+'\')">Supprimer</button></div></div>';
+  }).join(""):vide("Aucun clip","Ajoute tes clips publiés pour suivre les vues.");
+
+  /* prospection */
+  var pOrdre={aContacter:0,contacte:1,discussion:2,client:3};
+  $("list-crea").innerHTML=S.createurs.length?S.createurs.slice().sort(function(a,b){return pOrdre[a.statut]-pOrdre[b.statut];}).map(function(x){
+    var cls={aContacter:"off",contacte:"",discussion:"warn",client:"ok"}[x.statut];
+    var v=S.campagnes.filter(function(k){return k.createurId===x.id;}).reduce(function(t,k){return t+vuesCampagne(k.id);},0);
+    return '<div class="card"><div class="card-top"><div>'
+      +'<h3>'+esc(x.nom)+'</h3><div class="meta">'+esc(x.plateforme)+(x.handle?' · '+esc(x.handle):'')
+      +(x.contact?'<br>'+esc(x.contact):'')+(x.note?'<br>'+esc(x.note):'')+'</div>'
+      +'</div><span class="tag '+cls+'">'+PLABEL[x.statut]+'</span></div>'
+      +(v?'<div class="bar-info"><span>Vues générées</span><b>'+n(v)+'</b></div>':'')
+      +'<div class="row-actions">'
+      +'<button class="chip ia" onclick="iaMessage(\''+x.id+'\')">Message de démarchage</button>'
+      +(x.statut!=="client"?'<button class="chip" onclick="avancerPipe(\''+x.id+'\')">→ '+PLABEL[PIPE[PIPE.indexOf(x.statut)+1]]+'</button>':'')
+      +'<button class="chip danger" onclick="suppr(\'createurs\',\''+x.id+'\')">Supprimer</button></div></div>';
+  }).join(""):vide("Pipeline vide","Ajoute les créateurs que tu veux démarcher.");
+
+  /* campagnes */
+  $("list-camp").innerHTML=S.campagnes.length?S.campagnes.map(function(k){
+    var v=vuesCampagne(k.id),pct=k.objectif?Math.min(100,v/k.objectif*100):0;
+    return '<div class="card"><div class="card-top"><div>'
+      +'<h3>'+esc(k.nom)+'</h3><div class="meta">'+esc(nom("createurs",k.createurId,"Sans client"))+' · '+(k.cpm||0)+'€ / 1000 vues</div>'
+      +'</div><span class="tag '+(k.statut==="active"?"":"ok")+'">'+(k.statut==="active"?"En cours":"Terminée")+'</span></div>'
+      +(k.objectif?'<div class="bar"><i style="width:'+pct+'%"></i></div><div class="bar-info"><span>'+n(v)+' / '+n(k.objectif)+' vues</span><span>'+Math.round(pct)+'%</span></div>'
+        :'<div class="bar-info" style="margin-top:12px"><span>'+n(v)+' vues</span><span></span></div>')
+      +'<div class="bar-info"><span>Montant généré</span><b class="num" style="font-size:15px">'+euro(v/1000*(k.cpm||0))+'</b></div>'
+      +'<div class="row-actions"><button class="chip" onclick="basculer(\''+k.id+'\')">'+(k.statut==="active"?"Marquer terminée":"Réactiver")+'</button>'
+      +'<button class="chip danger" onclick="suppr(\'campagnes\',\''+k.id+'\')">Supprimer</button></div></div>';
+  }).join(""):vide("Aucune campagne","Une campagne regroupe les clips d'un client et calcule sa rémunération.");
+
+  /* comptes */
+  $("list-cpt").innerHTML=(S.comptes.length?S.comptes.map(function(p){
+    var v=S.clips.filter(function(x){return x.compteId===p.id;}).reduce(function(t,x){return t+(+x.vues||0);},0);
+    var nb=S.clips.filter(function(x){return x.compteId===p.id;}).length;
+    return '<div class="card"><div class="card-top"><div>'
+      +'<h3>'+esc(p.nom)+'</h3><div class="meta">'+esc(p.plateforme)+' · '+esc(nom("createurs",p.createurId,"sans créateur"))
+      +(p.angle?'<br>'+esc(p.angle):'')+(p.email?'<br>'+esc(p.email):'')+'</div>'
+      +'</div><div style="text-align:right"><div class="num">'+n(p.abonnes)+'</div><div class="meta" style="margin:0">abonnés</div></div></div>'
+      +'<div class="bar-info"><span>'+nb+' clip'+(nb>1?'s':'')+' publié'+(nb>1?'s':'')+'</span><b>'+n(v)+' vues</b></div>'
+      +'<div class="row-actions"><button class="chip" onclick="majAbo(\''+p.id+'\')">Mettre à jour les abonnés</button>'
+      +(p.url?'<a class="chip" href="'+esc(p.url)+'" target="_blank" rel="noopener">Ouvrir</a>':'')
+      +'<button class="chip danger" onclick="suppr(\'comptes\',\''+p.id+'\')">Supprimer</button></div></div>';
+  }).join(""):vide("Aucun compte","Référence ici chaque compte de diffusion : email, créateur, angle éditorial."))
+    +'<button class="chip ia" style="margin-top:6px" onclick="iaAngles()">Proposer des angles de comptes</button>';
+
+  /* factures */
+  $("list-fact").innerHTML=S.factures.length?S.factures.map(function(f){
+    var t=totalFact(f);
+    var cls={brouillon:"off",envoyee:"warn",payee:"ok"}[f.statut];
+    var lbl={brouillon:"Brouillon",envoyee:"Envoyée",payee:"Payée"}[f.statut];
+    return '<div class="card"><div class="card-top"><div>'
+      +'<h3>'+esc(f.num)+'</h3><div class="meta">'+esc(nom("createurs",f.clientId,"Sans client"))+' · échéance '+jour(f.echeance)+'</div>'
+      +'</div><span class="tag '+cls+'">'+lbl+'</span></div>'
+      +(f.lignes.length?'<div style="margin-top:12px">'+f.lignes.map(function(l,k){
+        return '<div class="line-row"><span>'+esc(l.desc)+'<br><span style="color:var(--muted)">'+l.qte.toLocaleString("fr-FR")+' × '+euro(l.pu)+'</span></span>'
+          +'<span style="white-space:nowrap"><b>'+euro(l.qte*l.pu)+'</b> <button onclick="delLigne(\''+f.id+'\','+k+')" style="border:0;background:none;color:var(--muted);cursor:pointer">×</button></span></div>';
+      }).join("")+'</div>':'<div class="meta" style="margin-top:10px">Aucune ligne pour l\'instant.</div>')
+      +'<div class="bar-info" style="margin-top:12px"><span>Total TTC'+(f.tva?' (TVA '+f.tva+'%)':'')+'</span><b class="num">'+euro(t.ttc)+'</b></div>'
+      +'<div class="row-actions">'
+      +'<button class="chip main" onclick="addLigne(\''+f.id+'\')">+ Ligne</button>'
+      +'<button class="chip" onclick="statutFact(\''+f.id+'\')">Statut : '+lbl+'</button>'
+      +'<button class="chip" onclick="imprimer(\''+f.id+'\')">Imprimer / PDF</button>'
+      +(f.statut!=="payee"?'<button class="chip ia" onclick="iaRelance(\''+f.id+'\')">Relance</button>':'')
+      +'<button class="chip danger" onclick="suppr(\'factures\',\''+f.id+'\')">Supprimer</button></div></div>';
+  }).join(""):vide("Aucune facture","Crée une facture depuis une campagne ou de zéro.");
+
+  /* compta */
+  $("cEncaisse").textContent=euro(encaisse);
+  $("cAttente").textContent=euro(attente);
+  $("cDep").textContent=euro(dep);
+  $("cNet").textContent=euro(encaisse-dep);
+
+  var mois=[],labels=[];
+  for(var i=5;i>=0;i--){
+    var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+    var k2=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    mois.push(S.factures.filter(function(f){return f.statut==="payee"&&f.datePaiement&&f.datePaiement.slice(0,7)===k2;}).reduce(function(t,f){return t+totalFact(f).ttc;},0));
+    labels.push(d.toLocaleDateString("fr-FR",{month:"short"}));
+  }
+  var max=Math.max.apply(null,mois.concat([1]));
+  $("chart").innerHTML=mois.map(function(m){return '<div><i style="height:'+(m/max*100)+'%"></i></div>';}).join("");
+  $("chartX").innerHTML=labels.map(function(l){return '<span>'+l+'</span>';}).join("");
+
+  /* guide */
+  var faites=TACHES.filter(function(t){return S.taches[t.id];}).length;
+  var pct=Math.round(faites/TACHES.length*100);
+  $("plan-pct").textContent=faites+" / "+TACHES.length;
+  $("plan-bar").style.width=pct+"%";
+  var htmlT="",sect="";
+  TACHES.forEach(function(t){
+    if(t.s&&t.s!==sect){ sect=t.s; htmlT+='<div style="margin:'+(htmlT?'20px':'0')+' 0 4px" class="week">'+t.s+'</div>'; }
+    htmlT+='<div class="task'+(S.taches[t.id]?' done':'')+'" onclick="coche(\''+t.id+'\')">'
+      +'<div class="box">✓</div><div><div class="task-t">'+t.t+'</div><div class="task-s">'+t.d+'</div></div></div>';
+  });
+  $("list-taches").innerHTML='<div class="card">'+htmlT+'</div>';
+
+  $("list-argu").innerHTML=ARGUS.map(function(a){return '<details><summary>'+a[0]+'</summary><p>'+a[1]+'</p></details>';}).join("");
+  $("list-obj").innerHTML=OBJECTIONS.map(function(a){return '<details><summary>'+a[0]+'</summary><p>'+a[1]+'</p></details>';}).join("");
+  $("list-non").innerHTML=INTERDITS.map(function(a){return '<details><summary>'+a[0]+'</summary><p>'+a[1]+'</p></details>';}).join("");
+
+  $("list-dep").innerHTML=S.depenses.length?S.depenses.map(function(d){
+    return '<div class="card"><div class="card-top"><div><h3>'+esc(d.libelle)+'</h3>'
+      +'<div class="meta">'+esc(d.categorie)+' · '+jour(d.date)+'</div></div>'
+      +'<div class="num" style="color:var(--hot)">−'+euro(d.montant)+'</div></div>'
+      +'<div class="row-actions"><button class="chip danger" onclick="suppr(\'depenses\',\''+d.id+'\')">Supprimer</button></div></div>';
+  }).join(""):vide("Aucune dépense","Note tes abonnements, ton matériel, tes sous-traitants.");
+}
+
+rendre();
+</script>
+</body>
+</html>

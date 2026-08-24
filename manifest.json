@@ -1,0 +1,13 @@
+{
+  "name": "Maison Clipping",
+  "short_name": "Maison",
+  "description": "Gestion de societe de clipping : studio, prospection, factures, comptabilite",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14121C",
+  "theme_color": "#14121C",
+  "icons": [
+    { "src": "./icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
